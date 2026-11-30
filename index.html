@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>マーケットロード — 商店街と株のボードゲーム</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>マーケットロード <small>商店街と株のボードゲーム</small></h1>
+    <div class="top-actions">
+      <label>速度
+        <select id="speed">
+          <option value="slow">ゆっくり</option>
+          <option value="normal">ふつう</option>
+          <option value="fast">はやい</option>
+          <option value="turbo">爆速</option>
+        </select>
+      </label>
+      <button id="btn-rules" class="ghost">ルール</button>
+      <button id="btn-new" class="ghost">新しいゲーム</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="board-wrap">
+      <div id="board" class="board">
+        <svg id="board-svg" viewBox="0 0 720 720" aria-label="ゲーム盤"></svg>
+        <div class="ov ov-nw" id="ov-turn"></div>
+        <div class="ov ov-ne" id="ov-bingo"></div>
+        <div class="ov ov-sw" id="ov-info"></div>
+        <div class="ov ov-se" id="ov-areas"></div>
+        <div id="toasts" class="toasts"></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div id="players" class="players"></div>
+      <div class="panel-wrap">
+        <div id="panel" class="panel"></div>
+        <div id="panel-error" class="panel-error" hidden></div>
+      </div>
+      <div class="log-wrap">
+        <h3>ログ</h3>
+        <ol id="log" class="log"></ol>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ゲーム設定 -->
+  <div id="setup" class="modal" hidden>
+    <div class="modal-box">
+      <h2>ゲーム設定</h2>
+      <div id="seats" class="seats"></div>
+      <div class="setup-row">
+        <label>目標総資産
+          <select id="opt-target">
+            <option value="6000">6,000G（短め）</option>
+            <option value="8000" selected>8,000G（標準）</option>
+            <option value="12000">12,000G（長め）</option>
+            <option value="15000">15,000G（じっくり）</option>
+          </select>
+        </label>
+        <label>打ち切りラウンド
+          <select id="opt-rounds">
+            <option value="30">30</option>
+            <option value="40" selected>40</option>
+            <option value="60">60</option>
+            <option value="999">なし</option>
+          </select>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-resume" class="ghost" hidden>続きから</button>
+        <button id="btn-start" class="primary">はじめる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ルール -->
+  <div id="rules" class="modal" hidden>
+    <div class="modal-box rules-box">
+      <h2>ルール</h2>
+      <ul>
+        <li><b>勝利条件:</b> 総資産（現金＋店＋株）が目標額を超えた状態で<b>銀行に到着（通過でも可）</b>すれば優勝。規定ラウンドで終わったら総資産トップの勝ち。</li>
+        <li><b>移動:</b> サイコロの目だけ進む。直前のマスには戻れない。分岐では進む方向を選ぶ（盤上のマスをクリックしてもOK）。</li>
+        <li><b>マークとサラリー:</b> ♠♥♦♣の4マークを集めて銀行に戻るとレベルアップし、サラリー（300G＋レベル×150G＋所有店価格合計の15%）がもらえる。</li>
+        <li><b>店:</b> 空き店に止まると買える。他人の店に止まると<b>買い物料</b>を払う。同じエリアの店を多く持つほど買い物料が跳ね上がる（1軒1.0倍→2軒1.8倍→3軒3.0倍→独占5.0倍）。</li>
+        <li><b>増資:</b> 自分の店・銀行に止まったとき、銀行を通過したときに自分の店へ増資できる。増資限度額はエリア内の所有数で増える（初期価格の1.0/2.5/5.0/10倍）。</li>
+        <li><b>株:</b> 銀行・証券所で1エリア分の株を買える（1エリア99株まで）。株価＝エリア平均店価格×0.1。増資すると株価も上がる。そのエリアで買い物料が払われると、株主に<b>配当</b>（買い物料×持株数×0.5%）。10株以上の売買で株価が動く（買い+5% / 売り−10%）。</li>
+        <li><b>5倍買い:</b> 他人の店で買い物料を払ったあと、現金が店価格の5倍以上あれば強制買収できる（独占エリアの店は不可）。</li>
+        <li><b>チャンス:</b> 3×3のカードから1枚めくる。自分のめくったカードが縦・横・斜めに揃うとビンゴボーナス。</li>
+        <li><b>カジノ / 証券所:</b> カジノはハイ＆ローで倍返し。証券所では銀行と同じく株を買える。</li>
+        <li><b>交渉:</b> サイコロを振る前に、他のプレイヤーと店や現金の取引を持ちかけられる。</li>
+        <li><b>清算・破産:</b> 現金がマイナスになったら株や店（半額）を売ってプラスに戻す。売る物がなくなったら破産し、店は空き店に戻る。</li>
+      </ul>
+      <div class="modal-actions"><button class="primary" data-close="rules">閉じる</button></div>
+    </div>
+  </div>
+
+  <script src="map.js"></script>
+  <script src="game.js"></script>
+  <script src="ai.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
